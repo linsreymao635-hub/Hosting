@@ -9,17 +9,23 @@ use App\Models\Category;
 class CategoryController extends Controller
 {
     public function index()             { return view('admin.categories.index', ['categories' => Category::withCount('products')->get()]); }
-    public function create()            { return view('admin.categories.create'); }
-    public function store(Request $r)   {
+    public function create()            { return view('admin.categories.form', ['category' => new Category()]); }
+public function store(Request $r) {
         $r->validate(['name' => 'required|unique:categories', 'description' => 'nullable']);
-        Category::create($r->only('name','description'));
+        Category::create($r->only('name', 'description'));
         return redirect()->route('admin.categories.index')->with('success', 'Category created.');
     }
-    public function edit(Category $cat) { return view('admin.categories.edit', compact('cat')); }
+    public function edit($id) {
+        $category = Category::findOrFail($id);
+        return view('admin.categories.form', ['category' => $category]);
+    }
     public function update(Request $r, Category $cat) {
-        $r->validate(['name' => 'required|unique:categories,name,'.$cat->id]);
-        $cat->update($r->only('name','description'));
+        $r->validate(['name' => 'required|unique:categories,name,'.$cat->id, 'description' => 'nullable']);
+        $cat->update($r->only('name', 'description'));
         return redirect()->route('admin.categories.index')->with('success', 'Category updated.');
     }
-    public function destroy(Category $cat) { $cat->delete(); return back()->with('success', 'Deleted.'); }
+    public function destroy(Category $cat) {
+        $cat->delete();
+        return back()->with('success', 'Deleted.');
+    }
 }

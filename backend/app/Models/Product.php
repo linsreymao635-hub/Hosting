@@ -8,10 +8,15 @@ use Illuminate\Support\Str;
 class Product extends Model {
     protected $fillable = ['category_id','name','slug','description','price','stock','image','is_active'];
     protected $casts = ['price' => 'float', 'is_active' => 'boolean'];
+    protected $appends = ['image_url'];
 
     protected static function boot() {
         parent::boot();
-        static::creating(fn($p) => $p->slug = Str::slug($p->name));
+        static::creating(function($p) {
+            if (empty($p->slug)) {
+                $p->slug = Str::slug($p->name);
+            }
+        });
     }
 
     public function category()  { return $this->belongsTo(Category::class); }

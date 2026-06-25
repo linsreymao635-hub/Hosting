@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class ProductController extends Controller
 {
     public function index()    { return view('admin.products.index', ['products' => Product::with('category')->latest()->paginate(15)]); }
-    public function create()   { return view('admin.products.create', ['categories' => Category::all()]); }
+    public function create()   { return view('admin.products.form', ['product' => new Product(), 'categories' => Category::all()]); }
 
     public function store(Request $r) {
         $data = $r->validate([
@@ -27,7 +27,7 @@ class ProductController extends Controller
         return redirect()->route('admin.products.index')->with('success', 'Product created.');
     }
 
-    public function edit(Product $product) { return view('admin.products.edit', ['product' => $product, 'categories' => Category::all()]); }
+    public function edit(Product $product) { return view('admin.products.form', ['product' => $product, 'categories' => Category::all()]); }
 
     public function update(Request $r, Product $product) {
         $data = $r->validate([
